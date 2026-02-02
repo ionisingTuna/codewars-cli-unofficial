@@ -1,0 +1,4 @@
+node_modules/
+current-kata.json
+solution.js
+.claude/

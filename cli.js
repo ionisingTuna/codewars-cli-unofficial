@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+import fs from 'fs';
+import { exec } from 'child_process';
+import fetch from 'node-fetch';
+
+const [,, cmd, ...args] = process.argv;
+
+const API = 'https://www.codewars.com/api/v1';
+const KATA_FILE = 'current-kata.json';
+const SOLUTION_FILE = 'solution.js';
+
+async function getKata(slug) {
+  const res = await fetch(`${API}/code-challenges/${slug}`);
+  if (!res.ok) throw new Error(`Failed to fetch kata: ${res.status}`);
+  const kata = await res.json();
+
+  fs.writeFileSync(KATA_FILE, JSON.stringify(kata, null, 2));
+
+  console.log(`\n${kata.name} (${kata.rank?.name || 'unranked'})`);
+  console.log(`\n${kata.description}\n`);
+
+  // Extract code from description if present
+  const codeMatch = kata.description.match(/```javascript\n([\s\S]*?)```/);
+  const starter = codeMatch ? codeMatch[1] : '// Write your solution here\n';
+
+  fs.writeFileSync(SOLUTION_FILE, starter);
+  console.log(`Kata saved. Edit ${SOLUTION_FILE} for your solution.\n`);
+}
+
+function edit() {
+  if (!fs.existsSync(SOLUTION_FILE)) {
+    console.log('No solution file found. Fetch a kata first.');
+    return;
+  }
+  const editor = process.env.EDITOR || 'notepad';
+  exec(`${editor} ${SOLUTION_FILE}`);
+}
+
+function test() {
+  if (!fs.existsSync(KATA_FILE)) {
+    console.log('No kata loaded. Fetch a kata first.');
+    return;
+  }
+  const kata = JSON.parse(fs.readFileSync(KATA_FILE, 'utf-8'));
+  const url = `https://www.codewars.com/kata/${kata.id}/train/javascript`;
+  console.log(`Opening kata in browser: ${url}`);
+  const cmd = process.platform === 'win32' ? 'start' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+  exec(`${cmd} ${url}`);
+}
+
+const commands = {
+  view: () => getKata(args[0]),
+  edit,
+  test,
+  submit: test
+};
+
+if (!cmd || !commands[cmd]) {
+  console.log('Usage:\n  cw view <kata-slug>  - View and download kata\n  cw edit              - Edit solution\n  cw test              - Open kata in browser\n  cw submit            - Open kata in browser');
+} else {
+  Promise.resolve(commands[cmd]()).catch(err => console.error('Error:', err.message));
+}
