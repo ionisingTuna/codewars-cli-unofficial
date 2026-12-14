@@ -1,11 +1,11 @@
 {
   "name": "codewars-cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "bin": {
     "cw": "./cli.js"
   },
-  "dependencies": {
-    "node-fetch": "^3.3.2"
+  "engines": {
+    "node": ">=18"
   }
 }

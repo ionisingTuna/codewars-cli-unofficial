@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import fs from 'fs';
-import { exec } from 'child_process';
-import fetch from 'node-fetch';
+import { execFile } from 'child_process';
 
 const [,, cmd, ...args] = process.argv;
 
@@ -10,7 +9,8 @@ const KATA_FILE = 'current-kata.json';
 const SOLUTION_FILE = 'solution.js';
 
 async function getKata(slug) {
-  const res = await fetch(`${API}/code-challenges/${slug}`);
+  if (!slug) throw new Error('Missing kata slug. Usage: cw view <kata-slug>');
+  const res = await fetch(`${API}/code-challenges/${encodeURIComponent(slug)}`);
   if (!res.ok) throw new Error(`Failed to fetch kata: ${res.status}`);
   const kata = await res.json();
 
@@ -32,8 +32,12 @@ function edit() {
     console.log('No solution file found. Fetch a kata first.');
     return;
   }
-  const editor = process.env.EDITOR || 'notepad';
-  exec(`${editor} ${SOLUTION_FILE}`);
+  const editor = process.env.EDITOR || (process.platform === 'win32' ? 'notepad' : 'vi');
+  const [bin, ...editorArgs] = editor.split(' ').filter(Boolean);
+  const child = execFile(bin, [...editorArgs, SOLUTION_FILE], { stdio: 'inherit' }, (err) => {
+    if (err) console.error(`Error: could not launch editor "${bin}": ${err.message}`);
+  });
+  child.on('error', (err) => console.error(`Error: could not launch editor "${bin}": ${err.message}`));
 }
 
 function test() {
@@ -42,10 +46,18 @@ function test() {
     return;
   }
   const kata = JSON.parse(fs.readFileSync(KATA_FILE, 'utf-8'));
+  if (!/^[a-f0-9]{24}$/i.test(kata.id || '')) {
+    console.log('No valid kata id found. Fetch the kata again.');
+    return;
+  }
   const url = `https://www.codewars.com/kata/${kata.id}/train/javascript`;
   console.log(`Opening kata in browser: ${url}`);
-  const cmd = process.platform === 'win32' ? 'start' : process.platform === 'darwin' ? 'open' : 'xdg-open';
-  exec(`${cmd} ${url}`);
+  const opener = process.platform === 'win32' ? 'cmd' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+  const openerArgs = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+  const child = execFile(opener, openerArgs, (err) => {
+    if (err) console.error(`Error: could not open browser: ${err.message}`);
+  });
+  child.on('error', (err) => console.error(`Error: could not open browser: ${err.message}`));
 }
 
 const commands = {
