@@ -4,7 +4,7 @@ import { execFile } from 'child_process';
 
 const [,, cmd, ...args] = process.argv;
 
-const API = 'https://www.codewars.com/api/v1';
+const API = process.env.CW_API || 'https://www.codewars.com/api/v1';
 const KATA_FILE = 'current-kata.json';
 const SOLUTION_FILE = 'solution.js';
 
@@ -67,8 +67,14 @@ const commands = {
   submit: test
 };
 
-if (!cmd || !commands[cmd]) {
-  console.log('Usage:\n  cw view <kata-slug>  - View and download kata\n  cw edit              - Edit solution\n  cw test              - Open kata in browser\n  cw submit            - Open kata in browser');
+const USAGE = 'Usage:\n  cw view <kata-slug>  - View and download kata\n  cw edit              - Edit solution\n  cw test              - Open kata in browser\n  cw submit            - Open kata in browser';
+
+if (!cmd) {
+  console.log(USAGE);
+} else if (!commands[cmd]) {
+  console.error(`Unknown command: ${cmd}`);
+  console.log(USAGE);
+  process.exitCode = 1;
 } else {
   Promise.resolve(commands[cmd]()).catch(err => console.error('Error:', err.message));
 }
