@@ -27,3 +27,16 @@ cw submit
 - `view` downloads kata via API and creates `solution.js`
 - `edit` opens solution in your editor (`$EDITOR`, falling back to `vi`/`notepad`)
 - `test`/`submit` open kata in browser (API doesn't support these)
+
+## Development
+
+End-to-end tests run the CLI against a local mock of the Codewars API
+(no network or account needed):
+
+```bash
+npm test
+```
+
+CI runs them on every push and pull request. The API base URL can be
+overridden with the `CW_API` environment variable, which is how the
+tests point the CLI at the mock.
