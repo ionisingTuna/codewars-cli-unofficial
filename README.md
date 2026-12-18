@@ -2,11 +2,11 @@
 
 Simple CLI to work with Codewars problems.
 
-Requires Node.js 18 or later. No dependencies (uses built-in fetch).
+Requires Node.js 18 or later. No runtime dependencies (uses built-in fetch).
 
 ## Install
 ```bash
-npm install
+npm install --omit=dev
 npm link
 ```
 
@@ -34,9 +34,13 @@ End-to-end tests run the CLI against a local mock of the Codewars API
 (no network or account needed):
 
 ```bash
+npm ci
+npm run typecheck
 npm test
 ```
 
-CI runs them on every push and pull request. The API base URL can be
+The CLI stays in JavaScript. TypeScript checks the JSDoc types without compiling
+or changing what Node runs. CI runs the type check and tests on pull requests
+and on pushes to `main`. The API base URL can be
 overridden with the `CW_API` environment variable, which is how the
 tests point the CLI at the mock.
