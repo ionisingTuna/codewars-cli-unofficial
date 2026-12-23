@@ -44,3 +44,24 @@ or changing what Node runs. CI runs the type check and tests on pull requests
 and on pushes to `main`. The API base URL can be
 overridden with the `CW_API` environment variable, which is how the
 tests point the CLI at the mock.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["cw command"] --> B["cli.js: dispatch command"]
+    B -->|"view"| C["Fetch kata metadata from Codewars API"]
+    C --> D["Write current-kata.json and solution.js"]
+    B -->|"edit"| E["Open the local solution in the editor"]
+    B -->|"test or submit"| F["Open the kata in the browser"]
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    A["Node.js 18 or newer"] --> B["npm install --omit=dev, then npm link"]
+    A --> C["npm ci for development"]
+    C --> D["npm run typecheck: check JavaScript via JSDoc"]
+    C --> E["npm test: local mock API"]
+```
