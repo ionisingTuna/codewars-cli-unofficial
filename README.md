@@ -1,5 +1,13 @@
 # Codewars CLI
 
+[Watch the 8 second promo](promo/promo.mp4)
+
+![Fetching a kata with cw view](promo/screenshot-view.png)
+
+![The four cw commands](promo/screenshot-usage.png)
+
+![Editing solution.js and opening the kata to test](promo/screenshot-solution.png)
+
 Simple CLI to work with Codewars problems.
 
 Requires Node.js 18 or later. No runtime dependencies (uses built-in fetch).
