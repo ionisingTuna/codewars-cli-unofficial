@@ -1,5 +1,7 @@
 # Codewars CLI
 
+https://github.com/user-attachments/assets/59a218ee-eab6-48d2-81ae-c829e02f6309
+
 [Watch the 8 second promo](promo/promo.mp4)
 
 ![Fetching a kata with cw view](promo/screenshot-view.png)
