@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { reportUnexpectedCommandFailure } from './monitoring.js';
 import fs from 'fs';
 import { execFile } from 'child_process';
 
@@ -88,5 +89,8 @@ if (!cmd) {
   console.log(USAGE);
   process.exitCode = 1;
 } else {
-  Promise.resolve(command()).catch(/** @param {Error} err */ (err) => console.error('Error:', err.message));
+  Promise.resolve(command()).catch(/** @param {Error} err */ async (err) => {
+    console.error('Error:', err.message);
+    await reportUnexpectedCommandFailure();
+  });
 }
