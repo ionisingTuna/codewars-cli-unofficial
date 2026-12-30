@@ -75,3 +75,14 @@ flowchart TD
     C --> D["npm run typecheck: check JavaScript via JSDoc"]
     C --> E["npm test: local mock API"]
 ```
+
+## Optional error reporting
+
+The CLI runs without Sentry by default. An operator can explicitly opt in by
+setting `CODEWARS_CLI_SENTRY_ENABLED=true` and `CODEWARS_CLI_SENTRY_DSN` to
+an HTTPS Sentry project DSN. `CODEWARS_CLI_SENTRY_ENVIRONMENT` can label
+the deployment.
+
+A failing command sends a fixed error category only. No arguments, fetched
+content, local filenames, request data, user data or raw errors are sent.
+Local output and exit behavior are unchanged.

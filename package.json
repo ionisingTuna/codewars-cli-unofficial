@@ -15,5 +15,8 @@
   "devDependencies": {
     "@types/node": "18.19.130",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@sentry/node": "10.78.2"
   }
 }
